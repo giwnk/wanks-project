@@ -43,7 +43,7 @@ export default function PublicNavbar() {
         >
           <div className="flex aspect-square size-9 items-center justify-center bg-accent text-accent-foreground border-2 border-border font-extrabold shadow-retro">
             <Image
-              src={"./logo/hand-horns-icon.svg"}
+              src="/logo/hand-horns-icon.svg"
               alt="Wanks Logo"
               className="size-5 object-contain"
               width={24}

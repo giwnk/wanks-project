@@ -4,6 +4,7 @@ import React, { useState, useCallback } from "react";
 import Image from "next/image";
 import { CaretLeftIcon, CaretRightIcon, ImageBrokenIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { isRenderableImageSrc } from "@/lib/storage";
 
 interface CarouselImageProps {
   images: string[];
@@ -18,18 +19,22 @@ export default function CarouselImage({
   maxImages = 5,
   className,
 }: CarouselImageProps) {
-  const displayImages = images.filter(Boolean).slice(0, maxImages);
+  const safeImages = Array.isArray(images) ? images : [];
+  const displayImages = safeImages
+    .filter((src): src is string => typeof src === "string" && src.trim().length > 0)
+    .slice(0, maxImages);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
 
   const total = displayImages.length;
+  const activeIndex = total > 0 ? Math.min(currentIndex, total - 1) : 0;
 
   const handlePrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev <= 0 ? total - 1 : prev - 1));
   }, [total]);
 
   const handleNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev === total - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) => (prev >= total - 1 ? 0 : prev + 1));
   }, [total]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -45,8 +50,9 @@ export default function CarouselImage({
 
   if (total === 0) return null;
 
-  const currentSrc = displayImages[currentIndex];
-  const isFailed = Boolean(failedImages[currentIndex]);
+  const currentSrc = displayImages[activeIndex];
+  const isFailed =
+    Boolean(failedImages[activeIndex]) || !isRenderableImageSrc(currentSrc);
 
   return (
     <div
@@ -68,12 +74,13 @@ export default function CarouselImage({
           ) : (
             <Image
               src={currentSrc}
-              alt={`${title} screenshot ${currentIndex + 1}`}
+              alt={`${title} screenshot ${activeIndex + 1}`}
               fill
               sizes="(max-width: 768px) 100vw, 896px"
+              unoptimized
               className="object-contain p-2"
               onError={() =>
-                setFailedImages((prev) => ({ ...prev, [currentIndex]: true }))
+                setFailedImages((prev) => ({ ...prev, [activeIndex]: true }))
               }
             />
           )}
@@ -107,7 +114,7 @@ export default function CarouselImage({
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2" role="tablist" aria-label="Slide indicators">
             {displayImages.map((_, idx) => {
-              const isActive = idx === currentIndex;
+              const isActive = idx === activeIndex;
               return (
                 <button
                   key={idx}
@@ -127,7 +134,7 @@ export default function CarouselImage({
             })}
           </div>
           <span className="font-mono text-xs font-semibold text-muted-foreground">
-            {currentIndex + 1} / {total}
+            {activeIndex + 1} / {total}
           </span>
         </div>
       )}

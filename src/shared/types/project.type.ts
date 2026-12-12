@@ -18,13 +18,30 @@ export interface ContentType {
   [key: string]: unknown;
 }
 
+export type ProjectGalleryItem =
+  | string
+  | {
+      url?: string;
+      image_url?: string;
+      src?: string;
+      path?: string;
+      image?: string;
+      [key: string]: unknown;
+    };
+
+export type ProjectGalleryValue =
+  | ProjectGalleryItem[]
+  | Record<string, unknown>
+  | string
+  | null;
+
 export interface FeaturedProject {
   id: string;
   title: string;
   subtitle?: string;
   slug: string;
   content?: ContentType | Record<string, unknown> | string;
-  thumbnail_url?: string;
+  thumbnail_url?: ProjectGalleryValue;
   live_url?: string;
   source_url?: string;
   is_featured?: boolean;
@@ -41,6 +58,8 @@ export interface FeaturedProject {
   my_role?: string;
   duration?: string;
   timeline?: string;
-  gallery?: string[];
-  gallery_urls?: string[];
+  gallery?: ProjectGalleryValue;
+  gallery_urls?: ProjectGalleryValue;
+  images?: ProjectGalleryValue;
+  carousel_images?: ProjectGalleryValue;
 }

@@ -29,7 +29,11 @@ import Image from "next/image";
 import SubHeader from "@/components/SubHeader";
 import CarouselImage from "@/components/CarouselImage";
 
-import { getStorageUrl } from "@/lib/storage";
+import {
+  getStorageUrl,
+  isRenderableImageSrc,
+  parseGalleryImages,
+} from "@/lib/storage";
 
 interface ProjectDetailViewProps {
   project: FeaturedProject;
@@ -57,7 +61,31 @@ function getSourceUrlInfo(url?: string | null) {
 export function ProjectDetailView({ project }: ProjectDetailViewProps) {
   const [imageError, setImageError] = useState(false);
 
-  const thumbnailUrl = getStorageUrl(project.thumbnail_url);
+  const thumbnailUrls = parseGalleryImages(project.thumbnail_url)
+    .map((imgUrl) => getStorageUrl(imgUrl))
+    .filter((url) => isRenderableImageSrc(url));
+
+  const explicitGalleryUrls =
+    [
+      project.gallery_urls,
+      project.gallery,
+      project.images,
+      project.carousel_images,
+    ]
+      .map((candidate) =>
+        parseGalleryImages(candidate)
+          .map((imgUrl) => getStorageUrl(imgUrl))
+          .filter((url) => isRenderableImageSrc(url)),
+      )
+      .find((urls) => urls.length > 0) ?? [];
+
+  const thumbnailUrl = thumbnailUrls[0] || explicitGalleryUrls[0] || "";
+  const gallery =
+    explicitGalleryUrls.length > 0
+      ? explicitGalleryUrls
+      : thumbnailUrls.length > 1
+        ? thumbnailUrls
+        : [];
 
   const statusLower = project.status?.toLowerCase();
   const statusBg =
@@ -75,8 +103,6 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
   const clientName = project.client || project.client_name;
   const roleName = project.role || project.my_role;
   const duration = project.duration || project.timeline;
-  const rawGallery = project.gallery_urls || project.gallery;
-  const gallery = Array.isArray(rawGallery) ? rawGallery : [];
 
   const hasMetadataBar = Boolean(clientName || roleName || duration);
 
@@ -325,13 +351,14 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
 
       {/* 3. Main Thumbnail Banner */}
       <div className="bg-card border-2 border-border p-3 sm:p-4 shadow-retro-md flex flex-col gap-2">
-        {project.thumbnail_url && !imageError ? (
+        {isRenderableImageSrc(thumbnailUrl) && !imageError ? (
           <div className="relative w-full overflow-hidden border-2 border-border bg-muted/20 flex items-center justify-center p-2">
             <Image
               src={thumbnailUrl}
               alt={project.title}
               width={1200}
               height={800}
+              unoptimized
               onError={() => setImageError(true)}
               className="w-full h-auto max-h-[650px] object-contain rounded-none"
               priority
@@ -349,7 +376,7 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
             Project Galery
           </h2>
           <CarouselImage
-            images={gallery.slice(0, 5).map((imgUrl: string) => getStorageUrl(imgUrl))}
+            images={gallery}
             title={project.title}
             maxImages={5}
           />

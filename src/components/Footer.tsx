@@ -33,7 +33,7 @@ export default function Footer() {
         <div className="flex items-center gap-3 text-xs font-mono font-bold text-muted-foreground">
           <div className="flex aspect-square size-10 items-center shadow-retro justify-center bg-accent text-accent-foreground border-2 border-border">
             <Image
-              src={"./logo/hand-horns-icon.svg"}
+              src="/logo/hand-horns-icon.svg"
               alt="Wanks Logo"
               className="size-5 object-contain"
               width={24}

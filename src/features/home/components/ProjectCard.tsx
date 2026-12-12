@@ -15,7 +15,10 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
-import { getStorageUrl } from "@/lib/storage";
+import {
+  getFirstStorageImageUrl,
+  isRenderableImageSrc,
+} from "@/lib/storage";
 
 function getSourceUrlInfo(url?: string | null) {
   if (!url) return null;
@@ -41,7 +44,10 @@ export default function ProjectCard(data: FeaturedProject) {
 
   const statusLower = data.status?.toLowerCase();
 
-  const imageUrl = getStorageUrl(data.thumbnail_url);
+  const imageUrl =
+    getFirstStorageImageUrl(data.thumbnail_url) ||
+    getFirstStorageImageUrl(data.gallery_urls) ||
+    getFirstStorageImageUrl(data.gallery);
 
   const statusBg =
     statusLower === "completed"
@@ -88,13 +94,14 @@ export default function ProjectCard(data: FeaturedProject) {
 
         {/* Thumbnail Image OR Empty State */}
         <div className="border-2 border-border shadow-retro overflow-hidden h-36 sm:h-40 relative group bg-muted/40">
-          {data.thumbnail_url && !imageError ? (
+          {isRenderableImageSrc(imageUrl) && !imageError ? (
             <>
               <Image
                 fill
                 src={imageUrl}
                 alt={data.title}
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                unoptimized
                 onError={() => setImageError(true)}
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
               />
