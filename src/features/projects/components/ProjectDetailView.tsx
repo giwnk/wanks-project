@@ -27,6 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { useState } from "react";
 import Image from "next/image";
 import SubHeader from "@/components/SubHeader";
+import CarouselImage from "@/components/CarouselImage";
 
 import { getStorageUrl } from "@/lib/storage";
 
@@ -347,25 +348,11 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           <h2 className="font-sans text-xl font-bold border-b-2 border-border pb-1 w-fit">
             Project Galery
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {gallery.map((imgUrl: string, idx: number) => {
-              const fullGalleryUrl = getStorageUrl(imgUrl);
-              return (
-                <div
-                  key={idx}
-                  className="border-2 border-border p-2 shadow-retro flex items-center justify-center bg-muted/20"
-                >
-                  <Image
-                    src={fullGalleryUrl}
-                    alt={`${project.title} screenshot ${idx + 1}`}
-                    width={800}
-                    height={600}
-                    className="w-full h-auto max-h-80 object-contain border-2 border-border"
-                  />
-                </div>
-              );
-            })}
-          </div>
+          <CarouselImage
+            images={gallery.slice(0, 5).map((imgUrl: string) => getStorageUrl(imgUrl))}
+            title={project.title}
+            maxImages={5}
+          />
         </div>
       )}
 
