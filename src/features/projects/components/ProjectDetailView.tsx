@@ -158,6 +158,22 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
         </Link>
       </div>
 
+      {/* 4. Image Gallery (if present) */}
+      {gallery.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h2 className="font-sans text-xl font-bold border-b-2 border-border pb-1 w-fit">
+            Project Galery
+          </h2>
+          <CarouselImage
+            images={gallery
+              .slice(0, 5)
+              .map((imgUrl: string) => getStorageUrl(imgUrl))}
+            title={project.title}
+            maxImages={5}
+          />
+        </div>
+      )}
+
       {/* 2. Main Header Card */}
       <div className="bg-card border-2 border-border p-6 sm:p-8 shadow-retro-md flex flex-col gap-3.5">
         {/* Category & Status Badges */}
@@ -322,39 +338,6 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           </div>
         )}
       </div>
-
-      {/* 3. Main Thumbnail Banner */}
-      <div className="bg-card border-2 border-border p-3 sm:p-4 shadow-retro-md flex flex-col gap-2">
-        {project.thumbnail_url && !imageError ? (
-          <div className="relative w-full overflow-hidden border-2 border-border bg-muted/20 flex items-center justify-center p-2">
-            <Image
-              src={thumbnailUrl}
-              alt={project.title}
-              width={1200}
-              height={800}
-              onError={() => setImageError(true)}
-              className="w-full h-auto max-h-[650px] object-contain rounded-none"
-              priority
-            />
-          </div>
-        ) : (
-          <EmptyImageProject variant="detail" />
-        )}
-      </div>
-
-      {/* 4. Image Gallery (if present) */}
-      {gallery.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <h2 className="font-sans text-xl font-bold border-b-2 border-border pb-1 w-fit">
-            Project Galery
-          </h2>
-          <CarouselImage
-            images={gallery.slice(0, 5).map((imgUrl: string) => getStorageUrl(imgUrl))}
-            title={project.title}
-            maxImages={5}
-          />
-        </div>
-      )}
 
       {/* 5. Detailed Case Study & Content Sections */}
       {hasAnyContent && (
