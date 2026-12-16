@@ -21,9 +21,12 @@ export default function CarouselImage({
 }: CarouselImageProps) {
   const safeImages = Array.isArray(images) ? images : [];
   const displayImages = safeImages
-    .filter((src): src is string => typeof src === "string" && src.trim().length > 0)
+    .filter(
+      (src): src is string => typeof src === "string" && src.trim().length > 0,
+    )
     .slice(0, maxImages);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loadedImages, setLoadedImages] = useState<Record<number, boolean>>({});
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
 
   const total = displayImages.length;
@@ -51,8 +54,9 @@ export default function CarouselImage({
   if (total === 0) return null;
 
   const currentSrc = displayImages[activeIndex];
-  const isFailed =
+  const isCurrentFailed =
     Boolean(failedImages[activeIndex]) || !isRenderableImageSrc(currentSrc);
+  const isCurrentLoaded = Boolean(loadedImages[activeIndex]);
 
   return (
     <div
@@ -66,24 +70,64 @@ export default function CarouselImage({
       {/* Main Image Frame */}
       <div className="relative border-2 border-border bg-card shadow-retro overflow-hidden">
         <div className="relative w-full aspect-video bg-muted/20 flex items-center justify-center">
-          {isFailed ? (
-            <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground p-6">
-              <ImageBrokenIcon size={36} weight="bold" />
-              <span className="font-mono text-xs">Gagal memuat gambar</span>
+          {/* Loading Skeleton while active image is still fetching */}
+          {!isCurrentLoaded && !isCurrentFailed && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-muted/30 animate-pulse pointer-events-none">
+              <span className="font-mono text-xs text-muted-foreground">
+                Loading image...
+              </span>
             </div>
-          ) : (
-            <Image
-              src={currentSrc}
-              alt={`${title} screenshot ${activeIndex + 1}`}
-              fill
-              sizes="(max-width: 768px) 100vw, 896px"
-              unoptimized
-              className="object-contain p-2"
-              onError={() =>
-                setFailedImages((prev) => ({ ...prev, [activeIndex]: true }))
-              }
-            />
           )}
+
+          {/* Render all slides (max 5) so adjacent slides preload and switch instantly */}
+          {displayImages.map((src, idx) => {
+            const isActive = idx === activeIndex;
+            const isValid = isRenderableImageSrc(src);
+            const isFailed = Boolean(failedImages[idx]) || !isValid;
+
+            if (isFailed) {
+              if (!isActive) return null;
+              return (
+                <div
+                  key={`${src}-${idx}`}
+                  className="relative z-10 flex flex-col items-center justify-center gap-2 text-muted-foreground p-6"
+                >
+                  <ImageBrokenIcon size={36} weight="bold" />
+                  <span className="font-mono text-xs">Gagal memuat gambar</span>
+                </div>
+              );
+            }
+
+            return (
+              <Image
+                key={`${src}-${idx}`}
+                src={src}
+                alt={`${title} screenshot ${idx + 1}`}
+                fill
+                sizes="(max-width: 768px) 100vw, 896px"
+                priority={idx === 0}
+                loading="eager"
+                unoptimized
+                aria-hidden={!isActive}
+                className={cn(
+                  "object-contain p-2 transition-opacity duration-200",
+                  isActive
+                    ? "opacity-100 z-10"
+                    : "opacity-0 pointer-events-none z-0",
+                )}
+                onLoad={() =>
+                  setLoadedImages((prev) =>
+                    prev[idx] ? prev : { ...prev, [idx]: true },
+                  )
+                }
+                onError={() =>
+                  setFailedImages((prev) =>
+                    prev[idx] ? prev : { ...prev, [idx]: true },
+                  )
+                }
+              />
+            );
+          })}
         </div>
 
         {/* Navigation Arrows */}
@@ -93,7 +137,7 @@ export default function CarouselImage({
               type="button"
               onClick={handlePrev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 -translate-y-1/2 size-9 flex items-center justify-center border-2 border-border bg-background/90 text-foreground shadow-retro-sm hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 size-9 flex items-center justify-center border-2 border-border bg-background/90 text-foreground shadow-retro-sm hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
             >
               <CaretLeftIcon size={18} weight="bold" />
             </button>
@@ -101,7 +145,7 @@ export default function CarouselImage({
               type="button"
               onClick={handleNext}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 -translate-y-1/2 size-9 flex items-center justify-center border-2 border-border bg-background/90 text-foreground shadow-retro-sm hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 size-9 flex items-center justify-center border-2 border-border bg-background/90 text-foreground shadow-retro-sm hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
             >
               <CaretRightIcon size={18} weight="bold" />
             </button>
