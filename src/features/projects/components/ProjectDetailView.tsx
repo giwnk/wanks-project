@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { EmptyImageProject } from "@/components/empty-state-components";
 import {
   ArrowLeftIcon,
   ArrowUpRightIcon,
@@ -14,7 +13,6 @@ import {
   TagIcon,
   UserIcon,
   ClockIcon,
-  ImageIcon,
   QuestionIcon,
   HandHeartIcon,
 } from "@phosphor-icons/react";
@@ -24,8 +22,6 @@ import { DynamicIcon } from "@/lib/DynamicIcon";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-import { useState } from "react";
-import Image from "next/image";
 import SubHeader from "@/components/SubHeader";
 import CarouselImage from "@/components/CarouselImage";
 
@@ -59,8 +55,6 @@ function getSourceUrlInfo(url?: string | null) {
 }
 
 export function ProjectDetailView({ project }: ProjectDetailViewProps) {
-  const [imageError, setImageError] = useState(false);
-
   const thumbnailUrls = parseGalleryImages(project.thumbnail_url)
     .map((imgUrl) => getStorageUrl(imgUrl))
     .filter((url) => isRenderableImageSrc(url));
@@ -79,13 +73,8 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
       )
       .find((urls) => urls.length > 0) ?? [];
 
-  const thumbnailUrl = thumbnailUrls[0] || explicitGalleryUrls[0] || "";
   const gallery =
-    explicitGalleryUrls.length > 0
-      ? explicitGalleryUrls
-      : thumbnailUrls.length > 1
-        ? thumbnailUrls
-        : [];
+    explicitGalleryUrls.length > 0 ? explicitGalleryUrls : thumbnailUrls;
 
   const statusLower = project.status?.toLowerCase();
   const statusBg =
@@ -183,6 +172,20 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           <span>Back to All Projects</span>
         </Link>
       </div>
+
+      {/* 4. Image Gallery (if present) */}
+      {gallery.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h2 className="font-sans text-xl font-bold border-b-2 border-border pb-1 w-fit">
+            Project Galery
+          </h2>
+          <CarouselImage
+            images={gallery}
+            title={project.title}
+            maxImages={5}
+          />
+        </div>
+      )}
 
       {/* 2. Main Header Card */}
       <div className="bg-card border-2 border-border p-6 sm:p-8 shadow-retro-md flex flex-col gap-3.5">
@@ -348,40 +351,6 @@ export function ProjectDetailView({ project }: ProjectDetailViewProps) {
           </div>
         )}
       </div>
-
-      {/* 3. Main Thumbnail Banner */}
-      <div className="bg-card border-2 border-border p-3 sm:p-4 shadow-retro-md flex flex-col gap-2">
-        {isRenderableImageSrc(thumbnailUrl) && !imageError ? (
-          <div className="relative w-full overflow-hidden border-2 border-border bg-muted/20 flex items-center justify-center p-2">
-            <Image
-              src={thumbnailUrl}
-              alt={project.title}
-              width={1200}
-              height={800}
-              unoptimized
-              onError={() => setImageError(true)}
-              className="w-full h-auto max-h-[650px] object-contain rounded-none"
-              priority
-            />
-          </div>
-        ) : (
-          <EmptyImageProject variant="detail" />
-        )}
-      </div>
-
-      {/* 4. Image Gallery (if present) */}
-      {gallery.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <h2 className="font-sans text-xl font-bold border-b-2 border-border pb-1 w-fit">
-            Project Galery
-          </h2>
-          <CarouselImage
-            images={gallery}
-            title={project.title}
-            maxImages={5}
-          />
-        </div>
-      )}
 
       {/* 5. Detailed Case Study & Content Sections */}
       {hasAnyContent && (
