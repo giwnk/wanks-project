@@ -4,9 +4,6 @@ import { MESSAGES } from "@/shared/constants/message.constant";
 import { MESSAGE_STATUS } from "@/shared/constants/status.constant";
 import { getSupabase } from "@/lib/supabase/get-supabase";
 import { ensureAdminAccess } from "@/lib/admin-auth";
-import { getFeaturedProject } from "@/features/home/services/home.service";
-
-
 
 export async function getStatsDashboard(): Promise<
   ActionResponse<DashboardStats>
@@ -29,7 +26,9 @@ export async function getStatsDashboard(): Promise<
         supabase
           .from("messages")
           .select("*", { count: "exact", head: true })
-          .eq("status", MESSAGE_STATUS.UNREAD),
+          .eq("status", MESSAGE_STATUS.UNREAD)
+          .order("created_at", { ascending: false })
+          .limit(5),
       ]);
 
     const firstError =

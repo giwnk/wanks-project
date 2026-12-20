@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server";
 
 import { getSupabase } from "@/lib/supabase/get-supabase";
@@ -27,22 +28,23 @@ export async function getProjects({
   try {
     const supabase = await getSupabase();
 
+    const hasTechStackFilter = Boolean(
+      techStack.trim() && techStack !== "Semua",
+    );
+
     // Hitung offset range untuk Supabase pagination
     const from = (page - 1) * limit;
     const to = from + limit - 1;
 
-    // Inisialisasi query Supabase dengan exact count
+    const selectQuery = hasTechStackFilter
+      ? `*, tags!inner (*)`
+      : `*, tags (*)`;
+
     let query = supabase
+
       .from("projects")
-      .select(
-        `
-        *,
-        tags (
-          *
-        )
-      `,
-        { count: "exact" }
-      );
+
+      .select(selectQuery, { count: "exact" });
 
     // Apply Filter Search (Judul atau Deskripsi)
     if (search.trim()) {
@@ -58,6 +60,10 @@ export async function getProjects({
     // Apply Filter Status
     if (status.trim() && status !== "Semua") {
       query = query.ilike("status", `%${status.trim()}%`);
+    }
+
+    if (hasTechStackFilter) {
+      query = query.ilike("tags.name", `%${techStack.trim()}%`);
     }
 
     // Ordering: is_featured true first, then display_order, then created_at fallback, and Range Pagination
