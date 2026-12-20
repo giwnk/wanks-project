@@ -1,13 +1,23 @@
-import { getSupabase } from "@/lib/supabase/get-supabase";
+"use server"
+
+import { createClient } from "@/lib/supabase/server";
 import { ActionResponse } from "@/shared/types";
 import { AdminData, LoginPayload } from "../types/auth.type";
 import { MESSAGES } from "@/shared/constants/message.constant";
+
+function isAuthorizedAdminEmail(email?: string | null): boolean {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+  if (!adminEmail || !email) return false;
+
+  return email.trim().toLowerCase() === adminEmail;
+}
 
 export async function signInWithPassword(
   payload: LoginPayload,
 ): Promise<ActionResponse<AdminData>> {
   try {
-    const supabase = await getSupabase();
+    const supabase = await createClient();
 
     // 1. Eksekusi login ke Supabase Auth
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -30,16 +40,7 @@ export async function signInWithPassword(
       };
     }
 
-    // 2. Validasi apakah email yang login sesuai dengan email whitelist admin
-    const adminEmail = (
-      process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
-      process.env.ADMIN_EMAIL ||
-      ""
-    )
-      .trim()
-      .toLowerCase();
-
-    if (adminEmail && data.user.email?.toLowerCase() !== adminEmail) {
+    if (!isAuthorizedAdminEmail(data.user.email)) {
       // Jika bukan akun admin yang sah, langsung sign out kembali
       await supabase.auth.signOut();
       return {
@@ -71,7 +72,7 @@ export async function signInWithPassword(
 
 export async function signOut(): Promise<ActionResponse<null>> {
   try {
-    const supabase = await getSupabase();
+    const supabase = await createClient();
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -98,7 +99,7 @@ export async function signOut(): Promise<ActionResponse<null>> {
 
 export async function getCurrentAdmin(): Promise<ActionResponse<AdminData>> {
   try {
-    const supabase = await getSupabase();
+    const supabase = await createClient();
 
     // 1. Ambil session user yang sedang aktif dari Supabase
     const {
@@ -113,16 +114,7 @@ export async function getCurrentAdmin(): Promise<ActionResponse<AdminData>> {
       };
     }
 
-    // 2. Validasi apakah email cocok dengan whitelist admin
-    const adminEmail = (
-      process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
-      process.env.ADMIN_EMAIL ||
-      ""
-    )
-      .trim()
-      .toLowerCase();
-
-    if (adminEmail && user.email?.toLowerCase() !== adminEmail) {
+    if (!isAuthorizedAdminEmail(user.email)) {
       return {
         success: false,
         error: MESSAGES.ERROR.FORBIDDEN,
