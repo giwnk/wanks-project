@@ -2,16 +2,33 @@ import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  const { supabaseResponse, user } = await updateSession(request);
+
   const pathname = request.nextUrl.pathname;
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
 
-  const adminSecretSlug = (process.env.ADMIN_SECRET_PATH || "gatedev-wanks-796").replace(/^\/+|\/+$/g, "");
-  const adminSecretPath = `/${adminSecretSlug}`;
+  const adminSecretSlug = (process.env.ADMIN_SECRET_PATH || "").replace(
+    /^\/+|\/+$/g,
+    "",
+  );
+  const adminSecretPath = adminSecretSlug ? `/${adminSecretSlug}` : null;
+
+  const isAdminLoginRoute = normalizedPath === "/admin-login";
+  const isAdminDashboardRoute = normalizedPath.startsWith("/admin-dashboard");
+  const isAdminSecretRoute = Boolean(
+    adminSecretPath && normalizedPath === adminSecretPath,
+  );
+
+  if (!isAdminLoginRoute && !isAdminDashboardRoute && !isAdminSecretRoute) {
+    return NextResponse.next();
+  }
+
+  const { supabaseResponse, user } = await updateSession(request);
+
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const userEmail = user?.email?.trim().toLowerCase();
 
   const isAdmin = Boolean(userEmail && adminEmail && userEmail === adminEmail);
+
 
   // Helper untuk meneruskan cookies Supabase pada NextResponse rewrite / redirect
   const forwardCookies = (response: NextResponse) => {
@@ -21,6 +38,7 @@ export async function middleware(request: NextRequest) {
     return response;
   };
 
+
   // 1. Blokir akses langsung ke URL internal /admin-login -> kembalikan 404
   if (normalizedPath === "/admin-login") {
     const notFoundUrl = new URL("/404", request.url);
@@ -28,7 +46,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 2. Akses melalui secret slug yang dikonfigurasi di .env (misal: /gatedev-wanks-796)
-  if (normalizedPath === adminSecretPath) {
+  if (adminSecretPath && normalizedPath === adminSecretPath) {
     if (isAdmin) {
       // Jika sudah login dan terverifikasi sebagai admin, arahkan langsung ke dashboard
       const dashboardUrl = new URL("/admin-dashboard", request.url);
@@ -42,7 +60,7 @@ export async function middleware(request: NextRequest) {
         request: {
           headers: request.headers,
         },
-      })
+      }),
     );
   }
 
