@@ -18,21 +18,6 @@ export default function PublicNavbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-   const adminSecretSlug = (
-     process.env.NEXT_PUBLIC_ADMIN_SECRET_PATH ||
-     process.env.ADMIN_SECRET_PATH ||
-     ""
-   ).replace(/^\/+|\/+$/g, "");
-   const adminSecretPath = adminSecretSlug ? `/${adminSecretSlug}` : "";
-
-  if (
-    pathname === "/admin-login" ||
-    pathname.startsWith("/admin-dashboard") ||
-    (adminSecretPath && pathname === adminSecretPath)
-  ) {
-    return null;
-  }
-
   return (
     <header className="sticky top-0 z-50 w-full border-b-2 border-border bg-background/95 backdrop-blur font-sans">
       <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
