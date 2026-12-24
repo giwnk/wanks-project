@@ -1,11 +1,14 @@
-import * as PhosphorIcons from "@phosphor-icons/react";
-import * as SimpleIcons from "simple-icons";
+import { CodeIcon, type IconWeight } from "@phosphor-icons/react";
+import {
+  PHOSPHOR_ICON_MAP,
+  SIMPLE_ICON_MAP,
+} from "@/shared/constants/icon.constant";
 
 interface DynamicIconProps {
   name: string;
   className?: string;
   size?: number;
-  weight?: PhosphorIcons.IconWeight;
+  weight?: IconWeight;
   useBrandColor?: boolean;
 }
 
@@ -17,19 +20,12 @@ export function DynamicIcon({
   useBrandColor = false,
 }: DynamicIconProps) {
   if (!name) {
-    return <PhosphorIcons.Code size={size} className={className} weight={weight} />;
+    return <CodeIcon size={size} className={className} weight={weight} />;
   }
 
   // 1. Cek Phosphor Icons
-  const PossiblePhosphorIcon =
-    PhosphorIcons[name as keyof typeof PhosphorIcons];
-
-  if (PossiblePhosphorIcon) {
-    const PhosphorIcon = PossiblePhosphorIcon as React.ComponentType<{
-      size?: number;
-      className?: string;
-      weight?: PhosphorIcons.IconWeight;
-    }>;
+  const PhosphorIcon = PHOSPHOR_ICON_MAP[name];
+  if (PhosphorIcon) {
     return <PhosphorIcon size={size} className={className} weight={weight} />;
   }
 
@@ -38,13 +34,7 @@ export function DynamicIcon({
     ? name
     : `si${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 
-  const simpleIconsRecord = SimpleIcons as unknown as Record<
-    string,
-    { path: string; hex: string; title: string }
-  >;
-
-  const simpleIcon =
-    simpleIconsRecord[simpleKey] || simpleIconsRecord[name];
+  const simpleIcon = SIMPLE_ICON_MAP[simpleKey] || SIMPLE_ICON_MAP[name];
 
   if (simpleIcon && simpleIcon.path) {
     return (
@@ -63,5 +53,5 @@ export function DynamicIcon({
   }
 
   // Fallback default icon
-  return <PhosphorIcons.Code size={size} className={className} weight={weight} />;
+  return <CodeIcon size={size} className={className} weight={weight} />;
 }

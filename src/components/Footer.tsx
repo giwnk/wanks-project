@@ -1,6 +1,6 @@
 "use client";
-import { DynamicIcon } from "@/lib/DynamicIcon";
-import { ArrowUpIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon, LinkedinLogoIcon } from "@phosphor-icons/react";
+import { siGithub } from "simple-icons";
 import Image from "next/image";
 
 export default function Footer() {
@@ -40,11 +40,16 @@ export default function Footer() {
               className="p-1.5 hover-retro-lift bg-background border-2 border-border hover:bg-accent text-foreground shadow-retro"
               aria-label="GitHub"
             >
-              <DynamicIcon
-                name="siGithub"
-                size={14}
-                className="text-foreground"
-              />
+              <svg
+                role="img"
+                viewBox="0 0 24 24"
+                width={14}
+                height={14}
+                className="fill-current shrink-0 text-foreground"
+              >
+                <title>{siGithub.title}</title>
+                <path d={siGithub.path} />
+              </svg>
             </a>
             <a
               href="https://linkedin.com/in/giwnk"
@@ -53,8 +58,7 @@ export default function Footer() {
               className=" hover-retro-lift p-1.5 bg-background border-2 border-border hover:bg-accent text-foreground shadow-retro"
               aria-label="LinkedIn"
             >
-              <DynamicIcon
-                name="LinkedinLogo"
+              <LinkedinLogoIcon
                 size={14}
                 className="text-foreground"
               />
