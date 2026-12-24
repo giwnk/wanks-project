@@ -1,13 +1,10 @@
-"use client";
-
 import React, { use } from "react";
 import Link from "next/link";
 import { CertificateDetailView } from "@/features/certificates/components/CertificateDetailView";
-import { useGetCertificateById } from "@/features/certificates/hooks/useGetCertificateById";
-import { ArrowLeftIcon, WarningIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
-
-import { CertificateDetailLoadingState } from "@/components/loading-state-components";
+import { getCertificateById } from "@/features/certificates/services/certificates.service";
+import { buildMetadata } from "@/lib/seo";
 
 interface CertificateDetailPageProps {
   params: Promise<{
@@ -15,33 +12,40 @@ interface CertificateDetailPageProps {
   }>;
 }
 
-export default function CertificateDetailPage({
+export async function generateMetadata({ params }: CertificateDetailPageProps) {
+  const { id } = await params;
+  const res = await getCertificateById(id);
+
+  if (!res.success || !res.data) {
+    return buildMetadata({
+      title: "Project Not Found",
+      description: "The requested project could not be found.",
+    });
+  }
+
+  return buildMetadata({
+    title: res.data.title,
+  });
+}
+
+export default async function CertificateDetailPage({
   params,
 }: CertificateDetailPageProps) {
-  const { id } = use(params);
-  const {
-    data: certificate,
-    isLoading,
-    isError,
-    error,
-  } = useGetCertificateById(id);
+  const { id } = await params;
+  const res = await getCertificateById(id);
 
-  return (
-    <main className="my-6 sm:my-8 mx-4 sm:mx-10 lg:mx-20 max-w-5xl lg:mx-auto">
-      {isLoading && <CertificateDetailLoadingState />}
-
-      {isError && (
+  if (!res.success || !res.data) {
+    return (
+      <main className="my-6 sm:my-8 mx-4 sm:mx-10 lg:mx-20 max-w-5xl lg:mx-auto">
         <div className="max-w-2xl mx-auto my-12 bg-card border-2 border-border p-8 shadow-retro text-center flex flex-col items-center gap-4">
           <div className="p-3 bg-destructive/20 border-2 border-border text-destructive shadow-retro">
             <WarningIcon size={40} weight="fill" />
           </div>
           <h2 className="font-sans text-2xl font-bold">
-            Sertifikat Tidak Ditemukan
+            Certificate Not Found
           </h2>
           <p className="font-serif text-sm text-muted-foreground">
-            {error instanceof Error
-              ? error.message
-              : "Maaf, sertifikat yang Anda cari tidak ditemukan atau ID tidak valid."}
+            Sorry, certificate that is you search is not found or ID is invalid.
           </p>
           <Link href="/certificates">
             <Button className="gap-2 border-2 border-border bg-primary text-primary-foreground shadow-retro font-sans text-xs font-bold uppercase mt-2">
@@ -50,11 +54,13 @@ export default function CertificateDetailPage({
             </Button>
           </Link>
         </div>
-      )}
+      </main>
+    );
+  }
 
-      {!isLoading && !isError && certificate && (
-        <CertificateDetailView certificate={certificate} />
-      )}
+  return (
+    <main className="my-6 sm:my-8 mx-4 sm:mx-10 lg:mx-20 max-w-5xl lg:mx-auto">
+      <CertificateDetailView certificate={res.data} />
     </main>
   );
 }
