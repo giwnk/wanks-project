@@ -1,5 +1,3 @@
-"use server";
-
 import { getSupabase } from "@/lib/supabase/get-supabase";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { ActionResponse } from "@/shared/types";

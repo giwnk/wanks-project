@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-"use server";
-
 import { getSupabase } from "@/lib/supabase/get-supabase";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { ActionResponse, FeaturedProject, PaginatedResponse } from "@/shared/types";

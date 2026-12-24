@@ -1,7 +1,7 @@
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { createPublicMessage } from "../services/home.service";
+import { createPublicMessage } from "../services/home.actions";
 import { CreateMessagePayload } from "../types/home.type";
 
 export const useCreateMessage = () => {
