@@ -126,15 +126,29 @@ function ProjectsPageContent() {
       <Filter
         search={search}
         onSearchChange={handleSearchChange}
-        selectedStatus={status}
-        statuses={filterOptions.statuses}
-        onStatusChange={handleStatusChange}
-        selectedCategory={category}
-        categories={filterOptions.categories}
-        onCategoryChange={handleCategoryChange}
-        selectedTechStack={techStack}
-        techStacks={filterOptions.techStacks}
-        onTechStackChange={handleTechStackChange}
+        filters={[
+          {
+            key: "status",
+            label: "Status",
+            value: status,
+            options: filterOptions.statuses,
+            onChange: handleStatusChange,
+          },
+          {
+            key: "category",
+            label: "Category",
+            value: category,
+            options: filterOptions.categories,
+            onChange: handleCategoryChange,
+          },
+          {
+            key: "techStack",
+            label: "Tech Stack",
+            value: techStack,
+            options: filterOptions.techStacks,
+            onChange: handleTechStackChange,
+          },
+        ]}
         onReset={handleResetFilter}
         placeholder="Search by title, stack, or keyword..."
       />

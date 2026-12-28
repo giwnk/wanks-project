@@ -55,10 +55,15 @@ export function CertificatesPageClient() {
       <Filter
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        selectedCategory={selectedIssuer}
-        categories={issuers}
-        categoryLabel="Issuer"
-        onCategoryChange={setSelectedIssuer}
+        filters={[
+          {
+            key: "issuer",
+            label: "Issuer",
+            value: selectedIssuer,
+            options: issuers,
+            onChange: setSelectedIssuer,
+          },
+        ]}
         onReset={handleResetFilter}
         placeholder="Search certificates by title or issuer (e.g., AWS, React, Google)..."
       />
