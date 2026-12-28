@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useDebounce } from "@/lib/useDebounce";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 import {
   MagnifyingGlassIcon,
   XIcon,

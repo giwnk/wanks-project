@@ -3,10 +3,10 @@
 import { useGetProfile } from "../hooks/useGetProfile";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 import { MapPinIcon, PulseIcon, TerminalIcon } from "@phosphor-icons/react";
 import { getStorageUrl } from "@/lib/storage";
-import { DescriptionSectionLoadingState } from "@/components/loading-state-components";
+import DescriptionSectionLoadingState from "./DescriptionSectionLoadingState";
 
 function getSocialIconName(label: string) {
   const l = label.toLowerCase();

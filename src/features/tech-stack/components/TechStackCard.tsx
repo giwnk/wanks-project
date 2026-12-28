@@ -1,4 +1,4 @@
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 import { CoreTechStack } from "@/shared/types";
 import { StarIcon } from "@phosphor-icons/react";
 

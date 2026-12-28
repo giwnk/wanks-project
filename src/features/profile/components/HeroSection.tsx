@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { getStorageUrl } from "@/lib/storage";
-import HeroLoadingState from "@/components/loading-state-components/HeroLoadingState";
+import HeroLoadingState from "./HeroLoadingState";
 
 export default function HeroSection() {
   const { data, error, isLoading } = useGetProfile();

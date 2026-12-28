@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import SubHeader from "@/components/SubHeader";
 import { cn } from "@/lib/utils";
-import { TechStackSectionLoadingState } from "@/components/loading-state-components";
+import TechStackSectionLoadingState from "./TechStackSectionLoadingState";
 
 interface TechStackSectionProps {
   variant?: "home" | "about";

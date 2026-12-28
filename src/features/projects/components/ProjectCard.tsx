@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EmptyImageProject } from "@/components/empty-state-components";
+import EmptyImageProject from "./EmptyImageProject";
 import {
   ArrowUpRightIcon,
   CaretRightIcon,
@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import { FeaturedProject } from "@/shared/types/project.type";
 import { cn } from "@/lib/utils";
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import Image from "next/image";

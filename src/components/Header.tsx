@@ -1,5 +1,5 @@
 "use client";
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 import { Separator } from "./ui/separator";
 
 export interface HeaderType {

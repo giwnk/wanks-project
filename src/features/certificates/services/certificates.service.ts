@@ -1,5 +1,5 @@
 import { ActionResponse } from "@/shared/types";
-import { CertificateType } from "../types/certificates.type";
+import { CertificateType } from "@/shared/types";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { getSupabase } from "@/lib/supabase/get-supabase";
 

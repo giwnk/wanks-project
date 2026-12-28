@@ -9,7 +9,7 @@ import ProjectCard from "./ProjectCard";
 import { cn } from "@/lib/utils";
 import SubHeader from "@/components/SubHeader";
 
-import { ProjectSectionLoadingState } from "@/components/loading-state-components";
+import ProjectSectionLoadingState from "./ProjectSectionLoadingState";
 
 export default function ProjectSection() {
   const { data, isLoading, error } = useGetFeaturedProjects();

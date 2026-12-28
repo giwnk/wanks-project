@@ -5,3 +5,5 @@ export * from "./project.type";
 export * from "./message.type";
 export * from "./experience.type";
 export * from "./education.type";
+export * from "./certificate.type";
+export * from "./dashboard.type";

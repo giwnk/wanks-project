@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { FeaturedProject } from "@/shared/types/project.type";
 import { cn } from "@/lib/utils";
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 

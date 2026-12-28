@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CertificateType } from "../types/certificates.type";
+import { CertificateType } from "@/shared/types";
 import {
   ArrowSquareOutIcon,
   CalendarBlankIcon,
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { getStorageUrl } from "@/lib/storage";
 import formatDate from "@/lib/formatDate";
 
-import { EmptyImageCertificate } from "@/components/empty-state-components";
+import EmptyImageCertificate from "./EmptyImageCertificate";
 
 export function CertificateCard(data: CertificateType) {
   const [imageError, setImageError] = useState(false);

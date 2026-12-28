@@ -6,7 +6,7 @@ import ExperienceCard from "./ExperienceCard";
 import { SuitcaseIcon } from "@phosphor-icons/react";
 import SubHeader from "@/components/SubHeader";
 
-import { ExperienceSectionLoadingState } from "@/components/loading-state-components";
+import ExperienceSectionLoadingState from "./ExperienceSectionLoadingState";
 
 export default function ExperienceSection() {
   const { data, isLoading, error } = useGetExperience();

@@ -12,7 +12,7 @@ interface ProjectGridProps {
   errorMessage?: string;
 }
 
-import { ProjectGridLoadingState } from "@/components/loading-state-components";
+import ProjectGridLoadingState from "./ProjectGridLoadingState";
 
 export function ProjectGrid({
   projects = [],

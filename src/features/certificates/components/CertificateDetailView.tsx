@@ -3,8 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { EmptyImageCertificate } from "@/components/empty-state-components";
-import { CertificateType } from "../types/certificates.type";
+import EmptyImageCertificate from "./EmptyImageCertificate";
+import { CertificateType } from "@/shared/types";
 import {
   ArrowLeftIcon,
   ArrowSquareOutIcon,

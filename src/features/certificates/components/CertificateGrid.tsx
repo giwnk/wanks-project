@@ -2,7 +2,7 @@
 
 import React from "react";
 import { CertificateCard } from "./CertificateCard";
-import { CertificateType } from "../types/certificates.type";
+import { CertificateType } from "@/shared/types";
 import { CertificateIcon, WarningIcon } from "@phosphor-icons/react";
 
 interface CertificateGridProps {
@@ -12,7 +12,7 @@ interface CertificateGridProps {
   errorMessage?: string;
 }
 
-import { CertificateGridLoadingState } from "@/components/loading-state-components";
+import CertificateGridLoadingState from "./CertificateGridLoadingState";
 
 export function CertificateGrid({
   certificates = [],

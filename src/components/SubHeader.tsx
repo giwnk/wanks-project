@@ -1,4 +1,4 @@
-import { DynamicIcon } from "@/lib/DynamicIcon";
+import { DynamicIcon } from "@/components/common/DynamicIcon";
 
 export interface HeaderProp {
   title: string;

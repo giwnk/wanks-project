@@ -6,7 +6,7 @@ import { StudentIcon } from "@phosphor-icons/react";
 import { useGetExperience } from "../hooks/useGetExperience";
 import SubHeader from "@/components/SubHeader";
 
-import { EducationSectionLoadingState } from "@/components/loading-state-components";
+import EducationSectionLoadingState from "./EducationSectionLoadingState";
 
 export default function EducationSection() {
   const { data, isLoading, error } = useGetExperience();

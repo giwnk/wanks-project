@@ -1,5 +1,4 @@
-import { ActionResponse } from "@/shared/types";
-import { DashboardStats, RecentMessageItem } from "../types/dashboard.type";
+import { ActionResponse, DashboardStats, RecentMessageItem } from "@/shared/types";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { MESSAGE_STATUS } from "@/shared/constants/status.constant";
 import { getSupabase } from "@/lib/supabase/get-supabase";
