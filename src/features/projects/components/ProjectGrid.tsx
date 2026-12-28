@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import ProjectCard from "@/features/home/components/ProjectCard";
+import ProjectCard from "./ProjectCard";
 import { FeaturedProject } from "@/shared/types/project.type";
 import { FolderDashedIcon, FolderOpenIcon, WarningIcon } from "@phosphor-icons/react";
 

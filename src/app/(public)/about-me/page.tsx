@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import Header from "@/components/Header";
-import DescriptionSection from "@/features/about-me/components/DescriptionSection";
-import ExperienceSection from "@/features/about-me/components/ExperienceSection";
-import TechStackSection from "@/features/about-me/components/TechStackSection";
-import EducationSection from "@/features/about-me/components/EducationSection";
-import {
-  getExperience,
-  getProfileInfo,
-  getTechStack,
-} from "@/features/about-me/services/about-me.service";
+import DescriptionSection from "@/features/profile/components/DescriptionSection";
+import ExperienceSection from "@/features/experiences/components/ExperienceSection";
+import TechStackSection from "@/features/tech-stack/components/TechStackSection";
+import EducationSection from "@/features/experiences/components/EducationSection";
+import { getExperience } from "@/features/experiences/services/experience.service";
+import { getTechStack } from "@/features/tech-stack/services/tech-stack.service";
 import { getQueryClient } from "@/lib/query/query-client";
 import { buildMetadata } from "@/lib/seo";
 import { QUERY_KEY } from "@/shared/constants/query.constant";
+import { getProfileInfo } from "@/features/profile/services/profile.service";
 
 export const metadata: Metadata = buildMetadata({
   title: "About Me",
@@ -61,7 +59,7 @@ export default async function AboutMe() {
 
         <DescriptionSection />
         <ExperienceSection />
-        <TechStackSection />
+        <TechStackSection variant="about" />
         <EducationSection />
       </main>
     </HydrationBoundary>

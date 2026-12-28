@@ -238,3 +238,62 @@ export async function getProjectFilterOptions(): Promise<{
   }
 }
 
+/**
+ * Service untuk mengambil daftar featured projects (is_featured = true)
+ */
+export async function getFeaturedProject(): Promise<
+  ActionResponse<FeaturedProject[]>
+> {
+  try {
+    const supabase = await getSupabase();
+    const { data, error } = await supabase
+      .from("projects")
+      .select(`
+        *,
+        tags (
+          *
+        )
+      `)
+      .eq("is_featured", true)
+      .order("display_order", { ascending: true });
+
+    if (error) {
+      console.error("--> Supabase Featured Projects Error:", error.message, error);
+      return {
+        success: false,
+        error: error.message || MESSAGES.ERROR.DEFAULT,
+      };
+    }
+
+    if (!data) {
+      return {
+        success: false,
+        error: MESSAGES.ERROR.NOT_FOUND,
+      };
+    }
+
+    const formattedData = data.map((item: any) => {
+      let tags = item.tags;
+      if (!tags && item.project_tags) {
+        tags = item.project_tags.map((pt: any) => pt.tags).filter(Boolean);
+      }
+      return {
+        ...item,
+        tags: tags || [],
+      };
+    });
+
+    return {
+      success: true,
+      message: MESSAGES.SUCCESS.DEFAULT,
+      data: formattedData as FeaturedProject[],
+    };
+  } catch (err) {
+    console.error("--> Catch Error in getFeaturedProject:", err);
+    return {
+      success: false,
+      error: MESSAGES.ERROR.SERVER_ERROR,
+    };
+  }
+}
+

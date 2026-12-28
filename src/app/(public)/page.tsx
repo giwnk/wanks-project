@@ -1,15 +1,13 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import ContactSection from "@/features/home/components/ContactSection";
-import HeroSection from "@/features/home/components/HeroSection";
-import ProjectSection from "@/features/home/components/ProjectSection";
-import TechStackSection from "@/features/home/components/TechStackSection";
-import {
-  getFeaturedProject,
-  getProfileInfo,
-  getTechStack,
-} from "@/features/home/services/home.service";
+import ContactSection from "@/features/messages/components/ContactSection";
+import HeroSection from "@/features/profile/components/HeroSection";
+import ProjectSection from "@/features/projects/components/ProjectSection";
+import TechStackSection from "@/features/tech-stack/components/TechStackSection";
+import { getFeaturedProject } from "@/features/projects/services/project.service";
+import { getTechStack } from "@/features/tech-stack/services/tech-stack.service";
 import { getQueryClient } from "@/lib/query/query-client";
 import { QUERY_KEY } from "@/shared/constants/query.constant";
+import { getProfileInfo } from "@/features/profile/services/profile.service";
 
 export default async function Home() {
   const queryClient = getQueryClient();
@@ -26,7 +24,7 @@ export default async function Home() {
     queryClient.prefetchQuery({
       queryKey: [QUERY_KEY.CORE_TECH_STACK],
       queryFn: async () => {
-        const res = await getTechStack();
+        const res = await getTechStack(true);
         if (!res.success) throw new Error(res.error);
         return res.data;
       },
@@ -45,7 +43,7 @@ export default async function Home() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div>
         <HeroSection />
-        <TechStackSection />
+        <TechStackSection variant="home" />
         <ProjectSection />
         <ContactSection />
       </div>
