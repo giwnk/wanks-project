@@ -1,10 +1,10 @@
 import { create } from "zustand";
-import { AdminData, LoginPayload } from "@/features/admin/types/auth.type";
+import { AdminData, LoginPayload } from "../types/auth.type";
 import {
   signInWithPassword,
   signOut,
   getCurrentAdmin,
-} from "@/features/admin/services/auth.service";
+} from "../services/auth.service";
 import { ActionResponse } from "@/shared/types";
 
 interface AuthState {

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useAuthStore } from "@/shared/stores/useAuthStore";
+import { useAuthStore } from "../stores/useAuthStore";
 import { LoginPayload } from "../types/auth.type";
 
 interface UseAuthOptions {

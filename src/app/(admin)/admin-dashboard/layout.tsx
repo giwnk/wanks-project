@@ -1,4 +1,4 @@
-import SidebarAdmin from "@/components/SidebarAdmin";
+import SidebarAdmin from "@/features/admin/components/SidebarAdmin";
 
 export default function AdminDashboardLayout({
   children,

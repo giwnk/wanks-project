@@ -1,4 +1,4 @@
-import { getCurrentAdmin } from "@/features/admin/services/auth.service";
+import { getCurrentAdmin } from "../services/auth.service";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { ActionResponse } from "@/shared/types";
 

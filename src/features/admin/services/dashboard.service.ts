@@ -3,7 +3,7 @@ import { DashboardStats, RecentMessageItem } from "../types/dashboard.type";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { MESSAGE_STATUS } from "@/shared/constants/status.constant";
 import { getSupabase } from "@/lib/supabase/get-supabase";
-import { ensureAdminAccess } from "@/lib/admin-auth";
+import { ensureAdminAccess } from "../lib/admin-auth";
 
 export async function getStatsDashboard(): Promise<
   ActionResponse<DashboardStats>
