@@ -1,5 +1,4 @@
-import { ActionResponse } from "@/shared/types";
-import { CertificateType } from "@/shared/types";
+import { ActionResponse, CertificateType } from "@/shared/types";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { getSupabase } from "@/lib/supabase/get-supabase";
 
@@ -9,15 +8,10 @@ export async function getCertificate(): Promise<
   try {
     const supabase = await getSupabase();
 
-    const { data, error } = await supabase
-      .from("certificates")
-      .select("*")
+    const { data, error } = await supabase.from("certificates").select("*");
 
     if (error) {
-      console.error("--> Supabase Profiles Error:", error.message);
-    }
-
-    if (error) {
+      console.error("--> Supabase getCertificate Error:", error.message);
       return {
         success: false,
         error: MESSAGES.ERROR.DEFAULT,
@@ -37,7 +31,7 @@ export async function getCertificate(): Promise<
       data: data as CertificateType[],
     };
   } catch (err) {
-    console.error("--> Catch Error in getProfileInfo:", err);
+    console.error("--> Catch Error in getCertificate:", err);
     return {
       success: false,
       error: MESSAGES.ERROR.SERVER_ERROR,
@@ -58,10 +52,7 @@ export async function getCertificateById(
       .single();
 
     if (error) {
-      console.error("--> Supabase Profiles Error:", error.message);
-    }
-
-    if (error) {
+      console.error("--> Supabase getCertificateById Error:", error.message);
       return {
         success: false,
         error: MESSAGES.ERROR.DEFAULT,
@@ -81,7 +72,7 @@ export async function getCertificateById(
       data: data as CertificateType,
     };
   } catch (err) {
-    console.error("--> Catch Error in getProfileInfo:", err);
+    console.error("--> Catch Error in getCertificateById:", err);
     return {
       success: false,
       error: MESSAGES.ERROR.SERVER_ERROR,

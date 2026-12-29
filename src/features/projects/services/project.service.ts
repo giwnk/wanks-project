@@ -1,7 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getSupabase } from "@/lib/supabase/get-supabase";
 import { MESSAGES } from "@/shared/constants/message.constant";
-import { ActionResponse, FeaturedProject, PaginatedResponse } from "@/shared/types";
+import {
+  ActionResponse,
+  CoreTechStack,
+  FeaturedProject,
+  PaginatedResponse,
+} from "@/shared/types";
 
 export interface GetProjectsParams {
   page?: number;
@@ -10,6 +14,35 @@ export interface GetProjectsParams {
   category?: string;
   status?: string;
   techStack?: string;
+}
+
+type RawProjectRow = Omit<FeaturedProject, "tags"> & {
+  tags?: CoreTechStack[] | null;
+  project_tags?: Array<{ tags: CoreTechStack | null }> | null;
+};
+
+interface ProjectFilterRow {
+  status: string | null;
+  category: string | null;
+}
+
+interface TagNameRow {
+  name: string | null;
+}
+
+function normalizeProjectTags(item: RawProjectRow): FeaturedProject {
+  const { project_tags, tags, ...rest } = item;
+  const normalizedTags =
+    tags ??
+    project_tags
+      ?.map((pt) => pt.tags)
+      .filter((tag): tag is CoreTechStack => Boolean(tag)) ??
+    [];
+
+  return {
+    ...rest,
+    tags: normalizedTags,
+  };
 }
 
 /**
@@ -39,15 +72,15 @@ export async function getProjects({
       : `*, tags (*)`;
 
     let query = supabase
-
       .from("projects")
-
       .select(selectQuery, { count: "exact" });
 
     // Apply Filter Search (Judul atau Deskripsi)
     if (search.trim()) {
       const searchTerm = `%${search.trim()}%`;
-      query = query.or(`title.ilike.${searchTerm},description.ilike.${searchTerm},subtitle.ilike.${searchTerm}`);
+      query = query.or(
+        `title.ilike.${searchTerm},description.ilike.${searchTerm},subtitle.ilike.${searchTerm}`,
+      );
     }
 
     // Apply Filter Category
@@ -83,34 +116,15 @@ export async function getProjects({
 
     const totalItems = count ?? 0;
     const totalPages = Math.ceil(totalItems / limit) || 1;
-
-    // Normalisasi format data tags jika menggunakan pivot table / relasi
-    let formattedData = (data || []).map((item: any) => {
-      let tags = item.tags;
-      if (!tags && item.project_tags) {
-        tags = item.project_tags.map((pt: any) => pt.tags).filter(Boolean);
-      }
-      return {
-        ...item,
-        tags: tags || [],
-      };
-    });
-
-    // Apply Filter Tech Stack pada array tags
-    if (techStack.trim() && techStack !== "Semua") {
-      const targetTech = techStack.trim().toLowerCase();
-      formattedData = formattedData.filter((item: any) =>
-        item.tags?.some((tag: any) =>
-          tag.name?.toLowerCase().includes(targetTech)
-        )
-      );
-    }
+    const formattedData = ((data ?? []) as unknown as RawProjectRow[]).map(
+      normalizeProjectTags,
+    );
 
     return {
       success: true,
       message: MESSAGES.SUCCESS.DEFAULT,
       data: {
-        items: formattedData as FeaturedProject[],
+        items: formattedData,
         meta: {
           page,
           limit,
@@ -134,7 +148,7 @@ export async function getProjects({
  * Service untuk mengambil detail single project berdasarkan slug
  */
 export async function getProjectBySlug(
-  slug: string
+  slug: string,
 ): Promise<ActionResponse<FeaturedProject>> {
   try {
     const supabase = await getSupabase();
@@ -147,7 +161,7 @@ export async function getProjectBySlug(
         tags (
           *
         )
-      `
+      `,
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -167,15 +181,9 @@ export async function getProjectBySlug(
       };
     }
 
-    let tags = data.tags;
-    if (!tags && (data as any).project_tags) {
-      tags = (data as any).project_tags.map((pt: any) => pt.tags).filter(Boolean);
-    }
-
-    const formattedProject: FeaturedProject = {
-      ...data,
-      tags: tags || [],
-    };
+    const formattedProject = normalizeProjectTags(
+      data as unknown as RawProjectRow,
+    );
 
     return {
       success: true,
@@ -203,37 +211,68 @@ export async function getProjectFilterOptions(): Promise<{
   try {
     const supabase = await getSupabase();
 
-    // Query status dan kategori dari tabel projects
-    const { data: projects } = await supabase
-      .from("projects")
-      .select("status, category");
+    const [{ data: projects }, { data: tags }] = await Promise.all([
+      supabase.from("projects").select("status, category"),
+      supabase.from("tags").select("name"),
+    ]);
 
-    // Query nama tag dari tabel tags
-    const { data: tags } = await supabase
-      .from("tags")
-      .select("name");
+    const projectRows = (projects ?? []) as ProjectFilterRow[];
+    const tagRows = (tags ?? []) as TagNameRow[];
 
     const statuses = Array.from(
-      new Set((projects || []).map((p: any) => p.status).filter(Boolean))
+      new Set(
+        projectRows
+          .map((p) => p.status)
+          .filter((val): val is string => Boolean(val)),
+      ),
     );
     const categories = Array.from(
-      new Set((projects || []).map((p: any) => p.category).filter(Boolean))
+      new Set(
+        projectRows
+          .map((p) => p.category)
+          .filter((val): val is string => Boolean(val)),
+      ),
     );
     const techStacks = Array.from(
-      new Set((tags || []).map((t: any) => t.name).filter(Boolean))
+      new Set(
+        tagRows
+          .map((t) => t.name)
+          .filter((val): val is string => Boolean(val)),
+      ),
     );
 
     return {
-      statuses: statuses.length > 0 ? statuses : ["Completed", "In Progress", "Planned"],
-      categories: categories.length > 0 ? categories : ["Web", "Mobile", "UI/UX", "Backend"],
-      techStacks: techStacks.length > 0 ? techStacks : ["React", "Next.js", "TypeScript", "TailwindCSS", "Node.js", "Supabase"],
+      statuses:
+        statuses.length > 0 ? statuses : ["Completed", "In Progress", "Planned"],
+      categories:
+        categories.length > 0
+          ? categories
+          : ["Web", "Mobile", "UI/UX", "Backend"],
+      techStacks:
+        techStacks.length > 0
+          ? techStacks
+          : [
+              "React",
+              "Next.js",
+              "TypeScript",
+              "TailwindCSS",
+              "Node.js",
+              "Supabase",
+            ],
     };
   } catch (err) {
     console.error("--> Catch Error in getProjectFilterOptions:", err);
     return {
       statuses: ["Completed", "In Progress", "Planned"],
       categories: ["Web", "Mobile", "UI/UX", "Backend"],
-      techStacks: ["React", "Next.js", "TypeScript", "TailwindCSS", "Node.js", "Supabase"],
+      techStacks: [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "TailwindCSS",
+        "Node.js",
+        "Supabase",
+      ],
     };
   }
 }
@@ -258,7 +297,11 @@ export async function getFeaturedProject(): Promise<
       .order("display_order", { ascending: true });
 
     if (error) {
-      console.error("--> Supabase Featured Projects Error:", error.message, error);
+      console.error(
+        "--> Supabase Featured Projects Error:",
+        error.message,
+        error,
+      );
       return {
         success: false,
         error: error.message || MESSAGES.ERROR.DEFAULT,
@@ -272,21 +315,14 @@ export async function getFeaturedProject(): Promise<
       };
     }
 
-    const formattedData = data.map((item: any) => {
-      let tags = item.tags;
-      if (!tags && item.project_tags) {
-        tags = item.project_tags.map((pt: any) => pt.tags).filter(Boolean);
-      }
-      return {
-        ...item,
-        tags: tags || [],
-      };
-    });
+    const formattedData = ((data ?? []) as unknown as RawProjectRow[]).map(
+      normalizeProjectTags,
+    );
 
     return {
       success: true,
       message: MESSAGES.SUCCESS.DEFAULT,
-      data: formattedData as FeaturedProject[],
+      data: formattedData,
     };
   } catch (err) {
     console.error("--> Catch Error in getFeaturedProject:", err);
@@ -296,4 +332,3 @@ export async function getFeaturedProject(): Promise<
     };
   }
 }
-
