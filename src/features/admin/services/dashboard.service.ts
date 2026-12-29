@@ -1,3 +1,4 @@
+"use server"
 import { ActionResponse, DashboardStats, RecentMessageItem } from "@/shared/types";
 import { MESSAGES } from "@/shared/constants/message.constant";
 import { MESSAGE_STATUS } from "@/shared/constants/status.constant";
@@ -26,8 +27,6 @@ export async function getStatsDashboard(): Promise<
           .from("messages")
           .select("*", { count: "exact", head: true })
           .eq("status", MESSAGE_STATUS.UNREAD)
-          .order("created_at", { ascending: false })
-          .limit(5),
       ]);
 
     const firstError =
@@ -72,8 +71,10 @@ export async function getRecentMessage(): Promise<
 
     const { data, error } = await supabase
       .from("messages")
-      .select("*")
-      .eq("status", MESSAGE_STATUS.UNREAD);
+      .select("id, sender_name, sender_email, subject, status, created_at")
+      .eq("status", MESSAGE_STATUS.UNREAD)
+      .order("created_at", { ascending: false })
+      .limit(5);
 
     if (error) {
       return {

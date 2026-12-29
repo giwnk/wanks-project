@@ -4,7 +4,7 @@ import { getStatsDashboard } from "../services/dashboard.service";
 
 export const useGetStats = () => {
   return useQuery({
-    queryKey: [QUERY_KEY.DASHBOARD],
+    queryKey: [QUERY_KEY.STATS],
     queryFn: async () => {
       const res = await getStatsDashboard();
       if (!res.success) {

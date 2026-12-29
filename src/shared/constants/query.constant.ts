@@ -8,5 +8,6 @@ export const QUERY_KEY = {
     PROJECT_DETAIL: "project_detail",
     CERTIFICATE: "certificate",
     CERTIFICATE_DETAIL: "certificate_detail",
-    DASHBOARD: "dashboard"
+    STATS: "stats",
+    RECENT_MESSAGE: "recent_message", 
 } as const;

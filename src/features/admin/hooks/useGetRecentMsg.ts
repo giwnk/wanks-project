@@ -4,7 +4,7 @@ import { getRecentMessage } from "../services/dashboard.service";
 
 export const useGetRecentMsg = () => {
   return useQuery({
-    queryKey: [QUERY_KEY.DASHBOARD],
+    queryKey: [QUERY_KEY.RECENT_MESSAGE],
     queryFn: async () => {
       const res = await getRecentMessage();
       if (!res.success) {

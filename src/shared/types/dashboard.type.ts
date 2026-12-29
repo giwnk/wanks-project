@@ -1,15 +1,13 @@
-export interface DashboardStats{
-  totalProjects: number,
-  totalCertificates: number,
-  totalExperiences: number,
-  unreadMessages: number,
-};
+import { Message } from "./message.type";
 
-export interface RecentMessageItem {
-  id: string,
-  name: string,
-  subject: string,
-  email: string,
-  is_read: boolean,
-  created_at: string,
+export interface DashboardStats {
+  totalProjects: number;
+  totalCertificates: number;
+  totalExperiences: number;
+  unreadMessages: number;
 }
+
+export type RecentMessageItem = Pick<
+  Message,
+  "id" | "sender_name" | "sender_email" | "subject" | "status" | "created_at"
+>;
