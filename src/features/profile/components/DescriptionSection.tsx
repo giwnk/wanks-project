@@ -2,10 +2,11 @@
 
 import { useGetProfile } from "../hooks/useGetProfile";
 import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { DynamicIcon } from "@/components/common/DynamicIcon";
 import { MapPinIcon, PulseIcon, TerminalIcon } from "@phosphor-icons/react";
 import { getStorageUrl } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 import DescriptionSectionLoadingState from "./DescriptionSectionLoadingState";
 
 function getSocialIconName(label: string) {
@@ -70,18 +71,21 @@ export default function DescriptionSection() {
         {/* Action Row: Download CV & Social Links */}
         <div className="flex flex-wrap items-center gap-3 mt-auto pt-3">
           {data?.resume_url && (
-            <a href={imageUrl} target="_blank" rel="noopener noreferrer">
-              <Button
-                variant="ghost"
-                className="h-10 px-4 shadow-retro border-2 border-border hover-retro-lift hover:bg-accent gap-2 cursor-pointer font-sans font-bold text-xs uppercase"
-              >
-                <DynamicIcon
-                  name="DownloadSimple"
-                  size={16}
-                  className="text-foreground"
-                />
-                <span>Download CV</span>
-              </Button>
+            <a
+              href={imageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "ghost" }),
+                "h-10 px-4 shadow-retro border-2 border-border hover-retro-lift hover:bg-accent gap-2 cursor-pointer font-sans font-bold text-xs uppercase",
+              )}
+            >
+              <DynamicIcon
+                name="DownloadSimple"
+                size={16}
+                className="text-foreground"
+              />
+              <span>Download CV</span>
             </a>
           )}
 
@@ -92,19 +96,17 @@ export default function DescriptionSection() {
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                title={link.label}
+                className={cn(
+                  buttonVariants({ size: "icon", variant: "ghost" }),
+                  "h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground",
+                )}
               >
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground"
-                  title={link.label}
-                >
-                  <DynamicIcon
-                    name={getSocialIconName(link.label)}
-                    size={18}
-                    className="text-foreground"
-                  />
-                </Button>
+                <DynamicIcon
+                  name={getSocialIconName(link.label)}
+                  size={18}
+                  className="text-foreground"
+                />
               </a>
             ))}
           </div>

@@ -3,7 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/features/admin/hooks/useAuth";
+import { LoginFormValues, LoginSchema } from "../types/login.schema";
 import {
   LockKeyIcon,
   EnvelopeSimpleIcon,
@@ -17,23 +20,27 @@ import {
 
 export default function LoginForm() {
   const { login, isLoading } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (values: LoginFormValues) => {
     setErrorMessage(null);
 
-    if (!email.trim() || !password) {
-      setErrorMessage("Email dan password wajib diisi.");
-      return;
-    }
-
     const res = await login({
-      email: email.trim(),
-      password,
+      email: values.email.trim(),
+      password: values.password,
     });
 
     if (!res.success) {
@@ -91,7 +98,11 @@ export default function LoginForm() {
       )}
 
       {/* Login Form */}
-      <form onSubmit={handleSubmit} className="space-y-4 font-mono">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-4 font-mono"
+        noValidate
+      >
         {/* Email Field */}
         <div className="space-y-1.5">
           <label
@@ -104,12 +115,10 @@ export default function LoginForm() {
             <input
               id="admin-email"
               type="email"
-              required
               autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@example.com"
               disabled={isLoading}
+              {...register("email")}
               className="w-full border-2 border-border bg-background px-3 py-2.5 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary shadow-retro transition-all pl-9.5 disabled:opacity-50"
             />
             <EnvelopeSimpleIcon
@@ -117,6 +126,11 @@ export default function LoginForm() {
               weight="bold"
             />
           </div>
+          {errors.email && (
+            <p className="text-[11px] font-mono text-destructive font-semibold">
+              {errors.email.message}
+            </p>
+          )}
         </div>
 
         {/* Password Field */}
@@ -131,12 +145,10 @@ export default function LoginForm() {
             <input
               id="admin-password"
               type={showPassword ? "text" : "password"}
-              required
               autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               disabled={isLoading}
+              {...register("password")}
               className="w-full border-2 border-border bg-background px-3 py-2.5 text-xs font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary shadow-retro transition-all pl-9.5 pr-9.5 disabled:opacity-50"
             />
             <LockKeyIcon
@@ -157,6 +169,11 @@ export default function LoginForm() {
               )}
             </button>
           </div>
+          {errors.password && (
+            <p className="text-[11px] font-mono text-destructive font-semibold">
+              {errors.password.message}
+            </p>
+          )}
         </div>
 
         {/* Submit Button */}

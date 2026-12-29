@@ -9,15 +9,12 @@ import {
   ArrowLeftIcon,
   ArrowSquareOutIcon,
   CalendarBlankIcon,
-  CertificateIcon,
   CheckCircleIcon,
   ClockIcon,
-  DownloadSimpleIcon,
-  EyeIcon,
   SealCheckIcon,
 } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
-import SubHeader from "@/components/SubHeader";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface CertificateDetailViewProps {
   certificate: CertificateType;
@@ -27,6 +24,7 @@ export function CertificateDetailView({
   certificate,
 }: CertificateDetailViewProps) {
   const [imageError, setImageError] = useState(false);
+  const [now] = useState(() => Date.now());
 
   // Format date helper
   const formatDate = (dateStr?: string | null) => {
@@ -52,22 +50,22 @@ export function CertificateDetailView({
   // Determine if valid or expired
   const isExpired = Boolean(
     certificate.expiration_date &&
-    new Date(certificate.expiration_date).getTime() < Date.now(),
+    new Date(certificate.expiration_date).getTime() < now,
   );
 
   return (
     <div className="space-y-8 font-sans pb-12">
       {/* Navigation SubHeader */}
       <div className="flex items-center justify-between">
-        <Link href="/certificates">
-          <Button
-            variant="outline"
-            size="lg"
-            className="gap-2 border-2 border-border shadow-retro hover-retro-lift text-base font-serif font-bold"
-          >
-            <ArrowLeftIcon size={16} weight="bold" />
-            <span>Back to Certificates</span>
-          </Button>
+        <Link
+          href="/certificates"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "gap-2 border-2 border-border shadow-retro hover-retro-lift text-base font-serif font-bold",
+          )}
+        >
+          <ArrowLeftIcon size={16} weight="bold" />
+          <span>Back to Certificates</span>
         </Link>
       </div>
 
@@ -180,7 +178,7 @@ export function CertificateDetailView({
               </h4>
               <p className="font-serif text-xs text-muted-foreground leading-relaxed">
                 Open the direct link to authenticate this certificate on the
-                issuer's official platform.
+                issuer&apos;s official platform.
               </p>
             </div>
 
@@ -189,12 +187,13 @@ export function CertificateDetailView({
                 href={certificate.credential_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full"
+                className={cn(
+                  buttonVariants(),
+                  "w-full cursor-pointer h-11 rounded-none bg-primary text-primary-foreground font-sans font-extrabold text-sm border-2 border-border shadow-retro hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all gap-2",
+                )}
               >
-                <Button className="w-full cursor-pointer h-11 rounded-none bg-primary text-primary-foreground font-sans font-extrabold text-sm border-2 border-border shadow-retro hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all gap-2">
-                  <span>View Official Credential</span>
-                  <ArrowSquareOutIcon size={18} weight="bold" />
-                </Button>
+                <span>View Official Credential</span>
+                <ArrowSquareOutIcon size={18} weight="bold" />
               </a>
             ) : (
               <Button

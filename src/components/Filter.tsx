@@ -44,8 +44,8 @@ function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
   const ALL_VALUE = "__ALL__";
   const currentValue = value || ALL_VALUE;
 
-  const handleValueChange = (val: string) => {
-    onChange(val === ALL_VALUE ? "" : val);
+  const handleValueChange = (val: string | null) => {
+    onChange(!val || val === ALL_VALUE ? "" : val);
   };
 
   return (

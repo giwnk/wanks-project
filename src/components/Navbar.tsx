@@ -7,7 +7,7 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useState } from "react";
 import { NAVBAR_ITEMS } from "@/shared/constants/navbar.constant";
 import Image from "next/image";
@@ -69,14 +69,15 @@ export default function PublicNavbar() {
         {/* Header Right Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Contact Button */}
-          <Link href="/#contact">
-            <Button
-              size="sm"
-              className="h-8 px-2.5 sm:px-3 rounded-none bg-primary text-primary-foreground font-chillax font-extrabold text-xs border-2 border-border shadow-retro hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all gap-1.5 cursor-pointer"
-            >
-              <EnvelopeSimpleIcon className="size-3.5" weight="fill" />
-              <span className="tracking-normal">CONTACT</span>
-            </Button>
+          <Link
+            href="/#contact"
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "h-8 px-2.5 sm:px-3 rounded-none bg-primary text-primary-foreground font-chillax font-extrabold text-xs border-2 border-border shadow-retro hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all gap-1.5 cursor-pointer",
+            )}
+          >
+            <EnvelopeSimpleIcon className="size-3.5" weight="fill" />
+            <span className="tracking-normal">CONTACT</span>
           </Link>
 
           {/* Mobile Menu Toggle Button */}

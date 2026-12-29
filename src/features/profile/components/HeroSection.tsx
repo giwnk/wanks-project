@@ -13,10 +13,11 @@ import {
 } from "@phosphor-icons/react";
 import { useGetProfile } from "../hooks/useGetProfile";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { getStorageUrl } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 import HeroLoadingState from "./HeroLoadingState";
 
 export default function HeroSection() {
@@ -62,13 +63,17 @@ export default function HeroSection() {
           </p>
 
           <div className="flex flex-wrap gap-3 sm:gap-4">
-            <Link href="/projects">
-              <Button className="h-auto px-4 py-2.5 shadow-retro border-2 border-border cursor-pointer hover-retro-lift gap-2">
-                <FoldersIcon weight="fill" className="size-5" />
-                <span className="font-sans font-semibold text-base md:text-basex">
-                  Explore Works
-                </span>
-              </Button>
+            <Link
+              href="/projects"
+              className={cn(
+                buttonVariants(),
+                "h-auto px-4 py-2.5 shadow-retro border-2 border-border cursor-pointer hover-retro-lift gap-2",
+              )}
+            >
+              <FoldersIcon weight="fill" className="size-5" />
+              <span className="font-sans font-semibold text-base md:text-base">
+                Explore Works
+              </span>
             </Link>
 
             {data?.resume_url && (
@@ -76,16 +81,15 @@ export default function HeroSection() {
                 href={data.resume_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "h-auto px-4 hover:bg-accent py-2.5 shadow-retro border-2 border-border cursor-pointer hover-retro-lift gap-2",
+                )}
               >
-                <Button
-                  variant="ghost"
-                  className="h-auto px-4 hover:bg-accent py-2.5 shadow-retro border-2 border-border cursor-pointer hover-retro-lift gap-2"
-                >
-                  <DownloadSimpleIcon weight="bold" className="size-5" />
-                  <span className="font-sans font-semibold text-base md:text-base">
-                    Download CV
-                  </span>
-                </Button>
+                <DownloadSimpleIcon weight="bold" className="size-5" />
+                <span className="font-sans font-semibold text-base md:text-base">
+                  Download CV
+                </span>
               </a>
             )}
           </div>
@@ -109,15 +113,13 @@ export default function HeroSection() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      title={link.label}
+                      className={cn(
+                        buttonVariants({ size: "icon", variant: "ghost" }),
+                        "h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground",
+                      )}
                     >
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground"
-                        title={link.label}
-                      >
-                        <Icon className="size-5" />
-                      </Button>
+                      <Icon className="size-5" />
                     </a>
                   );
                 })
@@ -126,15 +128,13 @@ export default function HeroSection() {
                   href={socialLinks.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={socialLinks.label || "Social Link"}
+                  className={cn(
+                    buttonVariants({ size: "icon", variant: "ghost" }),
+                    "h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground",
+                  )}
                 >
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground"
-                    title={socialLinks.label || "Social Link"}
-                  >
-                    <GithubLogoIcon className="size-5" />
-                  </Button>
+                  <GithubLogoIcon className="size-5" />
                 </a>
               ) : (
                 <>
@@ -142,29 +142,25 @@ export default function HeroSection() {
                     href="https://github.com/giwnk"
                     target="_blank"
                     rel="noopener noreferrer"
+                    title="GitHub"
+                    className={cn(
+                      buttonVariants({ size: "icon", variant: "ghost" }),
+                      "h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground",
+                    )}
                   >
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground"
-                      title="GitHub"
-                    >
-                      <GithubLogoIcon className="size-5" />
-                    </Button>
+                    <GithubLogoIcon className="size-5" />
                   </a>
                   <a
                     href="https://linkedin.com/in/ananda-giwank-abhinaya"
                     target="_blank"
                     rel="noopener noreferrer"
+                    title="LinkedIn"
+                    className={cn(
+                      buttonVariants({ size: "icon", variant: "ghost" }),
+                      "h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground",
+                    )}
                   >
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-10 w-10 p-0 shadow-retro border-2 border-border cursor-pointer hover-retro-lift hover:bg-accent flex items-center justify-center bg-card text-foreground"
-                      title="LinkedIn"
-                    >
-                      <LinkedinLogoIcon className="size-5" />
-                    </Button>
+                    <LinkedinLogoIcon className="size-5" />
                   </a>
                 </>
               )}

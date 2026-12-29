@@ -10,6 +10,7 @@ import {
   PaperPlaneTiltIcon,
 } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateMessage } from "../hooks/useCreateMessage";
 import { CreateMessagePayload } from "@/shared/types";
 import { MessageSchema } from "../types/message.schema";
@@ -23,9 +24,9 @@ export default function ContactSection() {
     register,
     handleSubmit,
     reset,
-    setError,
     formState: { errors },
   } = useForm<CreateMessagePayload>({
+    resolver: zodResolver(MessageSchema),
     defaultValues: {
       sender_name: "",
       sender_email: "",
@@ -37,19 +38,7 @@ export default function ContactSection() {
   const { data } = useGetProfile();
 
   const onSubmit = (data: CreateMessagePayload) => {
-    // Validasi Zod manual
-    const validationResult = MessageSchema.safeParse(data);
-    if (!validationResult.success) {
-      validationResult.error.issues.forEach((issue) => {
-        const fieldName = issue.path[0] as keyof CreateMessagePayload;
-        if (fieldName) {
-          setError(fieldName, { message: issue.message });
-        }
-      });
-      return;
-    }
-
-    mutate(validationResult.data, {
+    mutate(data, {
       onSuccess: (res) => {
         if (res.success) {
           reset();
@@ -83,12 +72,12 @@ export default function ContactSection() {
             </div>
 
             <h3 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-foreground">
-              Let's Build Something Great Together
+              Let&apos;s Build Something Great Together
             </h3>
 
             <p className="font-medium text-accent-foreground text-base leading-relaxed">
               Interested in working together or have a project in mind? Drop a
-              message below, and I'll get back to you shortly.
+              message below, and I&apos;ll get back to you shortly.
             </p>
           </div>
 
