@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import PublicNavbar from "@/components/Navbar";
+import PageViewTracker from "@/features/admin/components/PageViewTracker";
 
 export default function PublicLayout({
   children,
@@ -11,6 +12,7 @@ export default function PublicLayout({
       <PublicNavbar />
       {children}
       <Footer />
+      <PageViewTracker />
     </nav>
   );
 }
