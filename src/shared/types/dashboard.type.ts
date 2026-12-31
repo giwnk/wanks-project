@@ -1,12 +1,5 @@
 import { Message } from "./message.type";
 
-export interface DashboardStats {
-  totalProjects: number;
-  totalCertificates: number;
-  totalExperiences: number;
-  unreadMessages: number;
-}
-
 export interface ProjectCategoryStat {
   name: string;
   value: number;
