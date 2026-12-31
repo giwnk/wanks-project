@@ -10,4 +10,5 @@ export const QUERY_KEY = {
     CERTIFICATE_DETAIL: "certificate_detail",
     STATS: "stats",
     RECENT_MESSAGE: "recent_message", 
+    TRAFFIC: "traffic"
 } as const;
