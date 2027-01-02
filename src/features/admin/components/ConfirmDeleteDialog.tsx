@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
@@ -36,11 +37,11 @@ export default function ConfirmDeleteDialog({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, isPending, onOpenChange]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-foreground/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-delete-title"
@@ -106,6 +107,7 @@ export default function ConfirmDeleteDialog({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
