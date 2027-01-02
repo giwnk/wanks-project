@@ -1,3 +1,5 @@
+import { MessageStatus } from "../constants/status.constant";
+
 export interface Message {
   id: string;
   sender_name: string;
@@ -12,3 +14,10 @@ export type CreateMessagePayload = Omit<
   Message,
   "id" | "status" | "created_at"
 >;
+
+export type MessageFilterStatus = "all" | MessageStatus;
+
+export interface AdminMessageParams {
+  status?: MessageFilterStatus;
+  search?: string;
+}
